@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Таблица-умножайка</title>
+    <!-- App Icons -->
+    <!-- ВАЖНО: ЧТОБЫ ИЗМЕНИТЬ ИКОНКУ, ЗАМЕНИ ССЫЛКУ НИЖЕ В АТРИБУТЕ href -->
+    <link rel="icon" href="https://i.postimg.cc/0QPrjdX4/IMG-6118.png" type="image/png">
+    <link rel="apple-touch-icon" href="https://i.postimg.cc/0QPrjdX4/IMG-6118.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#f3f4f6">
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f3f4f6;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        
+        /* Soft UI Shadows */
+        .soft-shadow {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-shadow {
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-press:active {
+            transform: scale(0.95);
+            transition: transform 0.1s;
+        }
+
+        /* Custom Animations */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hide scrollbar for clean UI */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Doodle background pattern for Time Mode */
+        .doodle-bg {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%239C92AC' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col items-center justify-center bg-gray-50 text-gray-800">
+
+    <!-- Mobile Container -->
+    <div id="app-container" class="relative w-full h-full max-w-[400px] bg-white sm:h-[800px] sm:rounded-[40px] sm:shadow-2xl overflow-hidden flex flex-col text-sm sm:text-base">
+        
+        <!-- Header & Main Content Area -->
+        <main id="main-content" class="flex-1 flex flex-col relative overflow-y-auto scrollbar-hide">
+            
+            <!-- HOME SCREEN -->
+            <div id="screen-home" class="screen flex flex-col h-full p-5 fade-in">
+                <!-- Header -->
+                <div class="mt-6 mb-4 text-center relative">
+                    <h1 class="text-3xl font-extrabold text-gray-800 tracking-tight leading-tight">
+                        Таблица-<br>умножайка
+                    </h1>
+                    <!-- Decorative Numbers -->
+                    <div class="absolute -top-4 left-4 text-blue-400 text-xl font-bold floating" style="animation-delay: 0s;">1</div>
+                    <div class="absolute top-0 right-8 text-yellow-400 text-2xl font-bold floating" style="animation-delay: 1s;">8</div>
+                    <div class="absolute bottom-0 left-10 text-purple-400 text-lg font-bold floating" style="animation-delay: 2s;">5</div>
+                    <div class="absolute -bottom-2 right-12 text-green-400 text-xl font-bold floating" style="animation-delay: 0.5s;">2</div>
+                    <p class="mt-2 text-gray-500 font-medium text-sm">Учись играя! Выбери режим:</p>
+                </div>
+
+                <!-- Mode Cards -->
+                <div class="flex-1 flex flex-col gap-4 justify-center pb-20">
+                    
+                    <!-- Normal Mode -->
+                    <button onclick="app.selectMode('normal')" class="btn-press group relative overflow-hidden bg-blue-500 rounded-3xl p-6 text-left shadow-lg shadow-blue-200 transition-all hover:shadow-blue-300">
+                        <div class="absolute right-[-20px] top-[-20px] bg-white opacity-10 w-32 h-32 rounded-full"></div>
+                        <div class="flex items-center gap-4">
+                            <div class="bg-white/20 p-3 rounded-2xl w-14 h-14 flex items-center justify-center text-white text-2xl">
+                                <i class="fa-solid fa-calculator"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-white text-xl font-bold">Обычный режим</h2>
+                                <p class="text-blue-100 text-sm opacity-90">Learn Basics</p>
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Focus Mode -->
+                    <button onclick="app.showNumberSelector()" class="btn-press group relative overflow-hidden bg-amber-400 rounded-3xl p-6 text-left shadow-lg shadow-amber-200 transition-all hover:shadow-amber-300">
+                        <div class="absolute right-[-20px] bottom-[-20px] bg-white opacity-10 w-32 h-32 rounded-full"></div>
+                        <div class="flex items-center gap-4">
+                            <div class="bg-white/20 p-3 rounded-2xl w-14 h-14 flex items-center justify-center text-white text-2xl font-bold">
+                                7
+                            </div>
+                            <div>
+                                <h2 class="text-white text-xl font-bold">По одной цифре</h2>
+                                <p class="text-amber-100 text-sm opacity-90">Focus on One</p>
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Time Mode -->
+                    <button onclick="app.selectMode('time')" class="btn-press group relative overflow-hidden bg-purple-600 rounded-3xl p-6 text-left shadow-lg shadow-purple-200 transition-all hover:shadow-purple-300">
+                        <div class="absolute left-[-10px] bottom-[-30px] bg-white opacity-10 w-40 h-40 rounded-full"></div>
+                        <div class="flex items-center gap-4">
+                            <div class="bg-white/20 p-3 rounded-2xl w-14 h-14 flex items-center justify-center text-white text-2xl">
+                                <i class="fa-solid fa-stopwatch"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-white text-xl font-bold">На время</h2>
+                                <p class="text-purple-100 text-sm opacity-90">Time Challenge</p>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- NUMBER SELECTION SCREEN (For Focus Mode) -->
+            <div id="screen-selector" class="screen hidden flex flex-col h-full p-6 bg-white">
+                <div class="flex items-center mb-6">
+                    <button onclick="app.goHome()" class="p-2 rounded-xl bg-gray-100 text-gray-600 hover:bg-gray-200 btn-press">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <h2 class="ml-4 text-xl font-bold text-gray-800">Выбери цифру</h2>
+                </div>
+                
+                <p class="text-center text-gray-500 mb-8">Какую цифру будем учить сегодня?</p>
+
+                <div class="grid grid-cols-3 gap-4 mb-8">
+                    <!-- Generated via JS -->
+                </div>
+            </div>
+
+            <!-- GAME SCREEN -->
+            <div id="screen-game" class="screen hidden flex flex-col h-full relative bg-white">
+                <!-- Top Bar -->
+                <div class="px-6 pt-6 pb-2 z-10 grid grid-cols-[40px_1fr_40px] items-center">
+                    <button onclick="app.quitGame()" class="p-2 rounded-xl bg-gray-100 text-gray-600 hover:bg-gray-200 btn-press w-10 h-10 flex items-center justify-center">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <div class="text-center">
+                        <div id="game-title" class="font-extrabold text-xl text-gray-700 leading-tight">Обычный режим</div>
+                        <div id="game-subtitle" class="text-xs font-bold text-green-500 hidden mt-0.5">Сегодня учим цифру 7!</div>
+                    </div>
+                    <div class="w-10"></div> <!-- Spacer -->
+                </div>
+
+                <!-- Indicators (Progress / Timer) -->
+                <div class="px-6 pb-4">
+                    <!-- Normal/Focus Progress -->
+                    <div id="progress-container" class="w-full hidden">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-bold text-blue-500 tracking-wider uppercase">Прогресс</span>
+                            <div class="flex items-center gap-1 text-blue-600 font-bold bg-blue-50 px-2 py-1 rounded-lg text-sm">
+                                <span id="progress-text">1 / 10</span>
+                                <i class="fa-solid fa-star text-yellow-400 text-xs"></i>
+                            </div>
+                        </div>
+                        <div class="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
+                            <div id="progress-bar" class="h-full bg-blue-500 rounded-full transition-all duration-300" style="width: 10%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Time Mode Header -->
+                    <div id="timer-container" class="w-full hidden flex-col items-center">
+                        <div class="text-5xl font-extrabold text-red-500 font-mono tracking-tighter" id="timer-display">01:00</div>
+                        <div class="text-sm font-bold text-gray-400 mt-1 uppercase tracking-wider">Решено: <span id="score-display" class="text-gray-700 text-base">0</span></div>
+                    </div>
+                </div>
+
+                <!-- Main Game Area -->
+                <div class="flex-1 flex flex-col items-center justify-center relative pb-4">
+                    <!-- Equation -->
+                    <div class="text-6xl font-extrabold text-gray-800 tracking-tight flex items-center gap-2 mb-8">
+                        <span id="factor-a">6</span>
+                        <span class="text-gray-400 text-4xl">×</span>
+                        <span id="factor-b">8</span>
+                        <span class="text-gray-400 text-4xl">=</span>
+                        <span class="text-blue-500">?</span>
+                    </div>
+
+                    <!-- Input Box -->
+                    <div id="input-box" class="w-48 h-20 border-4 border-blue-500 rounded-2xl flex items-center justify-center text-4xl font-bold text-gray-800 bg-white shadow-lg shadow-blue-100 transition-all relative overflow-hidden">
+                        <span id="user-input" class="z-10"></span>
+                        <div id="cursor" class="w-0.5 h-8 bg-blue-500 animate-pulse ml-1"></div>
+                        <!-- Feedback overlay -->
+                        <div id="feedback-overlay" class="absolute inset-0 hidden items-center justify-center">
+                            <i class="fa-solid fa-check text-white text-3xl"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Feedback Text -->
+                    <div id="feedback-text" class="h-8 mt-4 text-center font-bold text-lg transition-opacity opacity-0">
+                        Правильно!
+                    </div>
+                </div>
+
+                <!-- Keypad Area -->
+                <div class="bg-gray-100 rounded-t-[30px] p-6 pb-8 shadow-inner flex flex-col gap-4">
+                    
+                    <!-- Focus Mode Progress Bar (Visible only in Focus Mode) -->
+                    <div id="focus-progress-container" class="hidden w-full max-w-sm mx-auto mb-2">
+                        <div class="flex justify-between items-center mb-1 px-1">
+                            <span class="text-xs font-bold text-gray-400 uppercase tracking-wide">Прогресс</span>
+                            <span id="focus-progress-text" class="text-sm font-bold text-green-600">5 / 10</span>
+                        </div>
+                        <div class="h-2 w-full bg-gray-200 rounded-full overflow-hidden">
+                            <div id="focus-progress-bar" class="h-full bg-green-500 rounded-full transition-all duration-300" style="width: 50%"></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 max-w-sm mx-auto w-full">
+                        <!-- 1-3 -->
+                        <button class="key-btn bg-white" onclick="app.inputDigit(1)">1</button>
+                        <button class="key-btn bg-white" onclick="app.inputDigit(2)">2</button>
+                        <button class="key-btn bg-white" onclick="app.inputDigit(3)">3</button>
+                        
+                        <!-- 4-6 -->
+                        <button class="key-btn bg-white" onclick="app.inputDigit(4)">4</button>
+                        <button class="key-btn bg-white" onclick="app.inputDigit(5)">5</button>
+                        <button class="key-btn bg-white" onclick="app.inputDigit(6)">6</button>
+                        
+                        <!-- 7-9 -->
+                        <button class="key-btn bg-white" onclick="app.inputDigit(7)">7</button>
+                        <button class="key-btn bg-white" onclick="app.inputDigit(8)">8</button>
+                        <button class="key-btn bg-white" onclick="app.inputDigit(9)">9</button>
+                        
+                        <!-- Bottom Row -->
+                        <div id="left-action-btn" class="flex justify-center items-center">
+                            <!-- Injected by JS: Hint or Delete or Empty -->
+                            <button onclick="app.deleteDigit()" class="key-btn text-gray-400 bg-transparent shadow-none hover:bg-gray-200">
+                                <i class="fa-solid fa-delete-left"></i>
+                            </button>
+                        </div>
+                        
+                        <button class="key-btn bg-white" onclick="app.inputDigit(0)">0</button>
+                        
+                        <div id="right-action-btn" class="flex justify-center items-center">
+                             <!-- Action Button (Check/Skip) -->
+                             <button id="submit-btn" onclick="app.checkAnswer()" class="w-full h-full rounded-2xl bg-green-500 text-white shadow-lg shadow-green-200 active:scale-95 transition-all flex items-center justify-center text-xl disabled:opacity-50 disabled:cursor-not-allowed">
+                                <i class="fa-solid fa-check"></i>
+                             </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Hint / Skip buttons container for alternative layouts -->
+                    <div id="extra-controls" class="mt-4 flex justify-between items-center px-2">
+                        <button id="hint-btn" onclick="app.showHint()" class="hidden text-yellow-500 font-bold text-sm flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-yellow-50 transition-colors">
+                            <i class="fa-solid fa-lightbulb"></i> Подсказка
+                        </button>
+                         <button id="skip-btn" onclick="app.skipQuestion()" class="hidden text-gray-500 font-bold text-sm flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-gray-200 shadow-sm hover:bg-gray-50 transition-colors ml-auto">
+                            Пропустить <i class="fa-solid fa-forward"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RESULT SCREEN -->
+            <div id="screen-result" class="screen hidden flex flex-col h-full items-center justify-center p-6 bg-white text-center">
+                <div class="mb-6 relative">
+                    <div class="w-28 h-28 bg-yellow-100 rounded-full flex items-center justify-center animate-bounce">
+                        <i class="fa-solid fa-trophy text-yellow-500 text-5xl"></i>
+                    </div>
+                    <div class="absolute top-0 right-0 text-3xl animate-pulse">✨</div>
+                    <div class="absolute bottom-0 left-0 text-3xl animate-pulse" style="animation-delay: 0.3s;">🎉</div>
+                </div>
+
+                <h2 class="text-3xl font-extrabold text-gray-800 mb-2">Отлично!</h2>
+                <p id="result-message" class="text-gray-500 mb-6">Ты завершил тренировку.</p>
+
+                <div class="bg-gray-50 rounded-2xl p-5 w-full mb-6 flex justify-around">
+                    <div class="text-center">
+                        <div class="text-gray-400 text-xs font-bold uppercase mb-1">Очки</div>
+                        <div id="final-score" class="text-3xl font-bold text-blue-600">8/10</div>
+                    </div>
+                    <div class="w-px bg-gray-200"></div>
+                    <div class="text-center">
+                        <div class="text-gray-400 text-xs font-bold uppercase mb-1">Время</div>
+                        <div id="final-time" class="text-3xl font-bold text-purple-600">45s</div>
+                    </div>
+                </div>
+
+                <div class="w-full flex flex-col gap-3">
+                    <button onclick="app.restartGame()" class="btn-press w-full py-3.5 bg-blue-500 text-white rounded-2xl font-bold text-lg shadow-lg shadow-blue-200">
+                        Играть снова
+                    </button>
+                    <button onclick="app.goHome()" class="btn-press w-full py-3.5 bg-white text-gray-500 border border-gray-200 rounded-2xl font-bold text-lg hover:bg-gray-50">
+                        В меню
+                    </button>
+                </div>
+            </div>
+
+            <!-- STATISTICS SCREEN -->
+            <div id="screen-stats" class="screen hidden flex flex-col h-full p-5 fade-in">
+                <h2 class="text-2xl font-extrabold text-gray-800 mb-6 pl-1">Твой прогресс</h2>
+                
+                <!-- Summary Cards -->
+                <div class="grid grid-cols-2 gap-3 mb-3">
+                    <div class="bg-white p-3 rounded-2xl shadow-card border-b-4 border-blue-100 flex flex-col items-center justify-center h-24">
+                        <div class="text-2xl font-bold text-blue-500 mb-1" id="stat-total">0</div>
+                        <div class="text-[10px] text-gray-400 font-bold uppercase tracking-wider text-center">Всего решено</div>
+                    </div>
+                    <div class="bg-white p-3 rounded-2xl shadow-card border-b-4 border-purple-100 flex flex-col items-center justify-center h-24">
+                        <div class="text-2xl font-bold text-purple-500 mb-1" id="stat-accuracy">0%</div>
+                        <div class="text-[10px] text-gray-400 font-bold uppercase tracking-wider text-center">Точность</div>
+                    </div>
+                    <div class="bg-white p-3 rounded-2xl shadow-card border-b-4 border-orange-100 flex flex-col items-center justify-center h-24">
+                        <div class="text-2xl font-bold text-orange-500 mb-1 flex items-center gap-1">
+                            <span id="stat-streak">0</span> <i class="fa-solid fa-fire text-orange-400 text-lg"></i>
+                        </div>
+                        <div class="text-[10px] text-gray-400 font-bold uppercase tracking-wider text-center">Лучшая серия</div>
+                    </div>
+                    <div class="bg-white p-3 rounded-2xl shadow-card border-b-4 border-green-100 flex flex-col items-center justify-center h-24">
+                        <div class="text-xl font-bold text-green-500 mb-1" id="stat-time">0м</div>
+                        <div class="text-[10px] text-gray-400 font-bold uppercase tracking-wider text-center">Время в игре</div>
+                    </div>
+                </div>
+
+                <!-- Mastery Grid -->
+                <h3 class="text-lg font-bold text-gray-700 mb-3 pl-1">Мастерство цифр</h3>
+                <div class="bg-white rounded-3xl p-5 shadow-sm overflow-y-auto flex-1 no-scrollbar">
+                    <div class="flex flex-col gap-4" id="mastery-list">
+                        <!-- JS Generated -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- SETTINGS SCREEN -->
+            <div id="screen-settings" class="screen hidden flex flex-col h-full p-5 fade-in">
+                <h2 class="text-2xl font-extrabold text-gray-800 mb-6 pl-1">Настройки</h2>
+                
+                <div class="bg-white rounded-3xl p-2 shadow-sm mb-6">
+                    <!-- Strict Mode -->
+                    <div class="flex items-center justify-between p-4 border-b border-gray-100">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center text-red-500 text-xl">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-gray-700 text-sm">Строгий режим</div>
+                                <div class="text-[10px] text-gray-400">Ошибка = Конец игры</div>
+                            </div>
+                        </div>
+                        <button onclick="app.toggleSetting('strictMode')" id="btn-strict" class="w-12 h-7 rounded-full bg-gray-200 relative transition-colors">
+                            <div class="w-5 h-5 bg-white rounded-full absolute top-1 left-1 shadow-sm transition-transform duration-200"></div>
+                        </button>
+                    </div>
+                    <!-- Hints -->
+                    <div class="flex items-center justify-between p-4">
+                         <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-yellow-50 flex items-center justify-center text-yellow-500 text-xl">
+                                <i class="fa-solid fa-lightbulb"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-gray-700 text-sm">Подсказки</div>
+                                <div class="text-[10px] text-gray-400">Кнопка помощи</div>
+                            </div>
+                        </div>
+                        <button onclick="app.toggleSetting('hints')" id="btn-hints" class="w-12 h-7 rounded-full bg-blue-500 relative transition-colors">
+                            <div class="w-5 h-5 bg-white rounded-full absolute top-1 right-1 shadow-sm transition-transform duration-200"></div>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-2 shadow-sm mb-auto">
+                     <button onclick="app.resetProgress()" class="w-full p-4 flex items-center gap-3 text-red-500 hover:bg-red-50 rounded-xl transition-colors text-left btn-press">
+                        <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-trash"></i>
+                        </div>
+                        <span class="font-bold">Сбросить прогресс</span>
+                    </button>
+                </div>
+
+                <div class="text-center text-gray-300 text-xs font-bold mb-4">
+                    Таблица-умножайка v1.3
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav id="bottom-nav" class="bg-white border-t border-gray-100 h-20 w-full flex justify-around items-center z-20 shrink-0 pb-1">
+            <button onclick="app.switchScreen('home')" id="nav-home" class="nav-btn w-16 flex flex-col items-center gap-1 text-blue-500 transition-colors">
+                <i class="fa-solid fa-house text-xl"></i>
+                <span class="text-[10px] font-bold">Главная</span>
+            </button>
+            <button onclick="app.switchScreen('stats')" id="nav-stats" class="nav-btn w-16 flex flex-col items-center gap-1 text-gray-300 hover:text-gray-500 transition-colors">
+                <i class="fa-solid fa-chart-pie text-xl"></i>
+                <span class="text-[10px] font-bold">Статистика</span>
+            </button>
+            <button onclick="app.switchScreen('settings')" id="nav-settings" class="nav-btn w-16 flex flex-col items-center gap-1 text-gray-300 hover:text-gray-500 transition-colors">
+                <i class="fa-solid fa-gear text-xl"></i>
+                <span class="text-[10px] font-bold">Настройки</span>
+            </button>
+        </nav>
+    </div>
+
+    <style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .shadow-card {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        }
+        .key-btn {
+            height: 48px;
+            border-radius: 14px;
+            font-size: 22px;
+            font-weight: 700;
+            color: #374151;
+            box-shadow: 0 3px 0 #E5E7EB;
+            transition: all 0.1s;
+        }
+        .key-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #E5E7EB;
+        }
+    </style>
+
+    <script>
+        class App {
+            constructor() {
+                this.state = {
+                    currentScreen: 'home',
+                    mode: null, // 'normal', 'focus', 'time'
+                    focusNumber: null,
+                    questions: [],
+                    currentIndex: 0,
+                    score: 0,
+                    timeSeconds: 60,
+                    timerInterval: null,
+                    userInput: '',
+                    startTime: 0,
+                    endTime: 0,
+                    currentStreak: 0,
+                    settings: {
+                        strictMode: false,
+                        hints: true
+                    },
+                    stats: {
+                        totalSolved: 0,
+                        correctSolved: 0,
+                        bestStreak: 0,
+                        totalTimePlayed: 0, // in seconds
+                        numberStats: {} // { "2": { correct: 10, total: 15 }, "3": ... }
+                    }
+                };
+                
+                this.screens = ['home', 'selector', 'game', 'result', 'stats', 'settings'];
+                this.loadData();
+                this.initSelector();
+                this.updateSettingsUI();
+            }
+
+            loadData() {
+                try {
+                    const saved = localStorage.getItem('multitable_data');
+                    if (saved) {
+                        const data = JSON.parse(saved);
+                        // Merge settings carefully to preserve new defaults in future updates
+                        if(data.settings) {
+                            this.state.settings = { ...this.state.settings, ...data.settings };
+                        }
+                        // Merge stats
+                        if(data.stats) {
+                            this.state.stats = { 
+                                ...this.state.stats, 
+                                ...data.stats,
+                                numberStats: { ...this.state.stats.numberStats, ...(data.stats.numberStats || {}) }
+                            };
+                        }
+                    }
+                } catch(e) { console.error('Load error', e); }
+            }
+
+            saveData() {
+                try {
+                    const data = {
+                        settings: this.state.settings,
+                        stats: this.state.stats
+                    };
+                    localStorage.setItem('multitable_data', JSON.stringify(data));
+                } catch(e) { console.error('Save error', e); }
+            }
+
+            // Init Number Selector Grid
+            initSelector() {
+                const container = document.querySelector('#screen-selector .grid');
+                container.innerHTML = '';
+                for(let i=2; i<=9; i++) {
+                    const btn = document.createElement('button');
+                    btn.className = `btn-press h-20 rounded-2xl font-bold text-2xl flex items-center justify-center text-white shadow-lg transition-transform`;
+                    
+                    // Assign colors cyclically
+                    const colors = ['bg-red-400', 'bg-orange-400', 'bg-amber-400', 'bg-green-400', 'bg-teal-400', 'bg-blue-400', 'bg-indigo-400', 'bg-purple-400'];
+                    btn.classList.add(colors[i-2]);
+                    btn.style.boxShadow = `0 6px 0 rgba(0,0,0,0.1)`;
+                    
+                    btn.innerHTML = i;
+                    btn.onclick = () => this.startFocusMode(i);
+                    container.appendChild(btn);
+                }
+            }
+
+            // Navigation
+            switchScreen(screenName) {
+                this.state.currentScreen = screenName;
+                this.screens.forEach(s => {
+                    document.getElementById(`screen-${s}`).classList.add('hidden');
+                });
+                document.getElementById(`screen-${screenName}`).classList.remove('hidden');
+                
+                // Handle Bottom Nav visibility and State
+                const nav = document.getElementById('bottom-nav');
+                const mainScreens = ['home', 'stats', 'settings'];
+                
+                if(mainScreens.includes(screenName)) {
+                    nav.classList.remove('hidden');
+                    nav.classList.add('flex');
+                    
+                    // Update Active Icon
+                    document.querySelectorAll('.nav-btn').forEach(btn => {
+                        btn.classList.remove('text-blue-500');
+                        btn.classList.add('text-gray-300');
+                    });
+                    const activeBtn = document.getElementById(`nav-${screenName}`);
+                    if(activeBtn) {
+                        activeBtn.classList.remove('text-gray-300');
+                        activeBtn.classList.add('text-blue-500');
+                    }
+
+                    if (screenName === 'stats') this.renderStats();
+                } else {
+                    nav.classList.add('hidden');
+                    nav.classList.remove('flex');
+                }
+            }
+
+            goHome() {
+                this.cleanupState();
+                this.switchScreen('home');
+            }
+
+            cleanupState() {
+                this.stopTimer();
+                if (this.state.feedbackTimeout) {
+                    clearTimeout(this.state.feedbackTimeout);
+                    this.state.feedbackTimeout = null;
+                }
+                this.state.isProcessing = false;
+            }
+
+            // Game Setup
+            selectMode(mode) {
+                this.state.mode = mode;
+                if (mode === 'normal') {
+                    this.startNormalMode();
+                } else if (mode === 'time') {
+                    this.startTimeMode();
+                }
+                // Focus mode handled by showNumberSelector -> startFocusMode
+            }
+
+            showNumberSelector() {
+                this.switchScreen('selector');
+            }
+
+            startNormalMode() {
+                this.state.questions = this.generateQuestions(10);
+                this.setupGameUI('Обычный режим', 'normal');
+            }
+
+            startFocusMode(number) {
+                this.state.focusNumber = number;
+                this.state.questions = this.generateQuestions(10, number);
+                this.setupGameUI(`Умножение на ${number}`, 'focus');
+            }
+
+            startTimeMode() {
+                this.state.questions = []; // Generated on fly
+                this.state.timeSeconds = 60;
+                this.state.score = 0;
+                this.setupGameUI('На время!', 'time');
+                this.startTimer();
+            }
+
+            setupGameUI(title, mode) {
+                // Cleanup previous state
+                this.cleanupState();
+
+                // Reset State
+                this.state.currentIndex = 0;
+                this.state.score = 0;
+                this.state.currentStreak = 0;
+                this.state.userInput = '';
+                this.state.startTime = Date.now();
+                
+                // UI Elements
+                document.getElementById('game-title').innerText = title;
+                const subtitle = document.getElementById('game-subtitle');
+                if (mode === 'focus') {
+                    subtitle.innerText = `Сегодня учим цифру ${this.state.focusNumber}!`;
+                    subtitle.classList.remove('hidden');
+                } else {
+                    subtitle.classList.add('hidden');
+                }
+
+                document.getElementById('user-input').innerText = '';
+                document.getElementById('feedback-text').style.opacity = '0';
+                
+                // Layout Adjustments based on Mode
+                const progressContainer = document.getElementById('progress-container');
+                const progressBar = document.getElementById('progress-bar');
+                const progressTextContainer = document.querySelector('#progress-container .text-blue-600');
+                const timerContainer = document.getElementById('timer-container');
+                const gameScreen = document.getElementById('screen-game');
+                
+                // Reset backgrounds
+                gameScreen.classList.remove('doodle-bg');
+                
+                // Buttons
+                const hintBtn = document.getElementById('hint-btn');
+                const skipBtn = document.getElementById('skip-btn');
+                
+                // Apply Settings
+                if (!this.state.settings.hints && mode !== 'time') {
+                    hintBtn.classList.add('hidden');
+                } else if (mode !== 'time') {
+                    hintBtn.classList.remove('hidden');
+                }
+
+                if (mode === 'time') {
+                    progressContainer.classList.add('hidden');
+                    timerContainer.classList.remove('hidden');
+                    timerContainer.classList.add('flex');
+                    gameScreen.classList.add('doodle-bg');
+                    
+                    hintBtn.classList.add('hidden');
+                    skipBtn.classList.remove('hidden');
+                    
+                    this.updateTimeDisplay();
+                    this.nextQuestionTimeMode();
+                } else {
+                    progressContainer.classList.remove('hidden');
+                    timerContainer.classList.add('hidden');
+                    timerContainer.classList.remove('flex');
+                    
+                    skipBtn.classList.add('hidden');
+
+                    // Color customization for Focus mode
+                    const focusProgressContainer = document.getElementById('focus-progress-container');
+                    const inputBox = document.getElementById('input-box');
+
+                    if (mode === 'focus') {
+                        // Hide Top Progress, Show Bottom Progress
+                        progressContainer.classList.add('hidden');
+                        focusProgressContainer.classList.remove('hidden');
+                        
+                        // Softer input border for Focus mode
+                        inputBox.classList.remove('border-blue-500', 'shadow-blue-100');
+                        inputBox.classList.add('border-gray-200', 'shadow-sm');
+                    } else {
+                        // Show Top Progress, Hide Bottom Progress
+                        progressContainer.classList.remove('hidden');
+                        focusProgressContainer.classList.add('hidden');
+                        
+                        // Standard bright input for Normal mode
+                        inputBox.classList.add('border-blue-500', 'shadow-blue-100');
+                        inputBox.classList.remove('border-gray-200', 'shadow-sm');
+                        
+                        // Reset Top Progress Colors just in case
+                        progressBar.classList.add('bg-blue-500');
+                        progressTextContainer.classList.add('text-blue-600', 'bg-blue-50');
+                        document.querySelector('#progress-container span').classList.add('text-blue-500');
+                    }
+                    
+                    this.updateProgress();
+                    this.showQuestion();
+                }
+
+                this.switchScreen('game');
+            }
+
+            // Game Logic
+            generateQuestions(count, fixedFactor = null) {
+                const questions = [];
+                for(let i=0; i<count; i++) {
+                    const a = fixedFactor || Math.floor(Math.random() * 8) + 2; // 2-9
+                    const b = Math.floor(Math.random() * 9) + 1; // 1-9
+                    questions.push({ a, b, answer: a * b });
+                }
+                return questions;
+            }
+
+            showQuestion() {
+                const q = this.state.questions[this.state.currentIndex];
+                this.renderEquation(q.a, q.b);
+                this.updateProgress();
+            }
+
+            nextQuestionTimeMode() {
+                const a = Math.floor(Math.random() * 8) + 2;
+                const b = Math.floor(Math.random() * 9) + 1;
+                this.state.currentQuestion = { a, b, answer: a * b };
+                this.renderEquation(a, b);
+                document.getElementById('score-display').innerText = this.state.score;
+            }
+
+            renderEquation(a, b) {
+                document.getElementById('factor-a').innerText = a;
+                document.getElementById('factor-b').innerText = b;
+                this.state.userInput = '';
+                this.updateInputDisplay();
+                
+                // Reset input style
+                const inputBox = document.getElementById('input-box');
+                inputBox.classList.remove('border-green-500', 'border-red-500', 'bg-green-50', 'bg-red-50', 'animate-pulse');
+                
+                if (this.state.mode === 'focus') {
+                    inputBox.classList.remove('border-blue-500');
+                    inputBox.classList.add('border-gray-200', 'bg-white');
+                } else {
+                    inputBox.classList.add('border-blue-500', 'bg-white');
+                    inputBox.classList.remove('border-gray-200');
+                }
+                
+                document.getElementById('feedback-overlay').classList.add('hidden');
+                document.getElementById('feedback-overlay').classList.remove('flex');
+            }
+
+            // Input Handling
+            inputDigit(digit) {
+                if (this.state.userInput.length >= 3) return;
+                this.state.userInput += digit;
+                this.updateInputDisplay();
+            }
+
+            deleteDigit() {
+                this.state.userInput = this.state.userInput.slice(0, -1);
+                this.updateInputDisplay();
+            }
+
+            updateInputDisplay() {
+                document.getElementById('user-input').innerText = this.state.userInput;
+                
+                // Toggle Submit Button state
+                const submitBtn = document.getElementById('submit-btn');
+                if (this.state.userInput.length > 0) {
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                } else {
+                    submitBtn.disabled = true;
+                    submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+            }
+
+            checkAnswer() {
+                if (!this.state.userInput || this.state.isProcessing) return;
+                
+                const inputVal = parseInt(this.state.userInput);
+                let correctAnswer;
+                let currentQ;
+                
+                if (this.state.mode === 'time') {
+                    currentQ = this.state.currentQuestion;
+                } else {
+                    currentQ = this.state.questions[this.state.currentIndex];
+                }
+                correctAnswer = currentQ.answer;
+
+                const isCorrect = inputVal === correctAnswer;
+
+                this.showFeedback(isCorrect, currentQ);
+            }
+
+            showFeedback(isCorrect, question) {
+                this.state.isProcessing = true;
+                const inputBox = document.getElementById('input-box');
+                const feedbackText = document.getElementById('feedback-text');
+                const overlay = document.getElementById('feedback-overlay');
+                
+                inputBox.classList.remove('border-blue-500', 'bg-white');
+                
+                if (isCorrect) {
+                    inputBox.classList.add('border-green-500', 'bg-green-50');
+                    overlay.innerHTML = '<i class="fa-solid fa-check text-green-500 text-4xl"></i>';
+                    feedbackText.innerText = "Правильно!";
+                    feedbackText.className = "h-8 mt-4 text-center font-bold text-lg text-green-500 fade-in";
+                    this.state.score++;
+                    this.state.currentStreak++;
+                    
+                    if (this.state.currentStreak > (this.state.stats.bestStreak || 0)) {
+                        this.state.stats.bestStreak = this.state.currentStreak;
+                    }
+                } else {
+                    inputBox.classList.add('border-red-500', 'bg-red-50');
+                    overlay.innerHTML = '<i class="fa-solid fa-xmark text-red-500 text-4xl"></i>';
+                    feedbackText.innerText = this.state.settings.strictMode ? "Игра окончена!" : "Ошибка!";
+                    feedbackText.className = "h-8 mt-4 text-center font-bold text-lg text-red-500 fade-in";
+                    this.state.currentStreak = 0;
+                }
+                
+                // Track Stats
+                this.trackStat(isCorrect, question);
+                
+                // Show overlay
+                overlay.classList.remove('hidden');
+                overlay.classList.add('flex', 'fade-in');
+                feedbackText.style.opacity = '1';
+
+                if (this.state.feedbackTimeout) clearTimeout(this.state.feedbackTimeout);
+                
+                this.state.feedbackTimeout = setTimeout(() => {
+                    this.state.isProcessing = false;
+                    if (!isCorrect && this.state.settings.strictMode && this.state.mode !== 'time') {
+                        this.finishGame(true);
+                    } else {
+                        this.nextStep();
+                    }
+                }, 800);
+            }
+
+            nextStep() {
+                if (this.state.mode === 'time') {
+                    this.nextQuestionTimeMode();
+                } else {
+                    this.state.currentIndex++;
+                    if (this.state.currentIndex >= this.state.questions.length) {
+                        this.finishGame();
+                    } else {
+                        this.showQuestion();
+                    }
+                }
+            }
+
+            skipQuestion() {
+                // Animation for skip
+                const inputBox = document.getElementById('input-box');
+                inputBox.classList.add('animate-pulse');
+                setTimeout(() => inputBox.classList.remove('animate-pulse'), 300);
+                
+                this.nextStep();
+            }
+
+            showHint() {
+                const q = this.state.questions[this.state.currentIndex];
+                const feedbackText = document.getElementById('feedback-text');
+                feedbackText.innerText = `Ответ: ${q.answer}`;
+                feedbackText.className = "h-8 mt-4 text-center font-bold text-lg text-yellow-500 fade-in";
+                feedbackText.style.opacity = '1';
+            }
+
+            // Timer Logic
+            startTimer() {
+                this.updateTimeDisplay();
+                this.state.timerInterval = setInterval(() => {
+                    this.state.timeSeconds--;
+                    this.updateTimeDisplay();
+                    
+                    if (this.state.timeSeconds <= 0) {
+                        this.finishGame();
+                    }
+                }, 1000);
+            }
+
+            stopTimer() {
+                if (this.state.timerInterval) clearInterval(this.state.timerInterval);
+            }
+
+            updateTimeDisplay() {
+                const m = Math.floor(this.state.timeSeconds / 60).toString().padStart(2, '0');
+                const s = (this.state.timeSeconds % 60).toString().padStart(2, '0');
+                document.getElementById('timer-display').innerText = `${m}:${s}`;
+                
+                if(this.state.timeSeconds <= 10) {
+                    document.getElementById('timer-display').classList.add('text-red-600', 'animate-pulse');
+                } else {
+                    document.getElementById('timer-display').classList.remove('text-red-600', 'animate-pulse');
+                }
+            }
+
+            updateProgress() {
+                const current = this.state.currentIndex + 1;
+                const total = this.state.questions.length;
+                const percentage = (current / total) * 100;
+                
+                // Top Progress
+                document.getElementById('progress-text').innerText = `${current} / ${total}`;
+                document.getElementById('progress-bar').style.width = `${percentage}%`;
+
+                // Focus Bottom Progress
+                document.getElementById('focus-progress-text').innerText = `${current} / ${total}`;
+                document.getElementById('focus-progress-bar').style.width = `${percentage}%`;
+            }
+
+            // Finish
+            finishGame(isFailed = false) {
+                this.stopTimer();
+                this.state.endTime = Date.now();
+                const duration = Math.round((this.state.endTime - this.state.startTime) / 1000);
+                
+                // Accumulate Total Time
+                if (!this.state.stats.totalTimePlayed) this.state.stats.totalTimePlayed = 0;
+                this.state.stats.totalTimePlayed += duration;
+                this.saveData();
+
+                document.getElementById('final-score').innerText = this.state.mode === 'time' 
+                    ? this.state.score 
+                    : `${this.state.score}/${this.state.questions.length}`;
+                
+                document.getElementById('final-time').innerText = `${duration}s`;
+                
+                let msg = "Молодец!";
+                if (isFailed) {
+                    msg = "Строгий режим: Одна ошибка!";
+                    document.getElementById('final-score').className = "text-3xl font-bold text-red-600";
+                } else {
+                    document.getElementById('final-score').className = "text-3xl font-bold text-blue-600";
+                    if (this.state.mode !== 'time') {
+                        const ratio = this.state.score / this.state.questions.length;
+                        if (ratio === 1) msg = "Превосходно! Все верно!";
+                        else if (ratio > 0.7) msg = "Хороший результат!";
+                        else msg = "Надо еще потренироваться.";
+                    } else {
+                        msg = `Ты решил ${this.state.score} примеров!`;
+                    }
+                }
+                
+                document.getElementById('result-message').innerText = msg;
+                this.switchScreen('result');
+            }
+            
+            restartGame() {
+                if (this.state.mode === 'focus') {
+                    this.startFocusMode(this.state.focusNumber);
+                } else {
+                    this.selectMode(this.state.mode);
+                }
+            }
+            
+            quitGame() {
+                if(confirm('Выйти в меню? Прогресс будет потерян.')) {
+                    this.cleanupState();
+                    this.goHome();
+                } else {
+                    if (this.state.mode === 'time' && this.state.timeSeconds > 0) {
+                        // Resume logic if needed
+                    }
+                }
+            }
+
+            // Stats & Settings Logic
+            trackStat(isCorrect, question) {
+                this.state.stats.totalSolved++;
+                if (isCorrect) this.state.stats.correctSolved++;
+                
+                // Track number mastery
+                // We track based on the larger number in the multiplication
+                const mainNum = Math.max(question.a, question.b);
+                if (mainNum >= 2 && mainNum <= 9) {
+                    if (!this.state.stats.numberStats[mainNum]) {
+                        this.state.stats.numberStats[mainNum] = { correct: 0, total: 0 };
+                    }
+                    this.state.stats.numberStats[mainNum].total++;
+                    if(isCorrect) this.state.stats.numberStats[mainNum].correct++;
+                }
+                
+                this.saveData();
+            }
+
+            renderStats() {
+                // Summary Cards
+                document.getElementById('stat-total').innerText = this.state.stats.totalSolved;
+                const acc = this.state.stats.totalSolved === 0 ? 0 : Math.round((this.state.stats.correctSolved / this.state.stats.totalSolved) * 100);
+                document.getElementById('stat-accuracy').innerText = `${acc}%`;
+                
+                document.getElementById('stat-streak').innerText = this.state.stats.bestStreak || 0;
+                
+                const totalMinutes = Math.floor((this.state.stats.totalTimePlayed || 0) / 60);
+                const displayTime = totalMinutes < 60 ? `${totalMinutes}м` : `${(totalMinutes/60).toFixed(1)}ч`;
+                document.getElementById('stat-time').innerText = displayTime;
+
+                // Mastery Grid
+                const list = document.getElementById('mastery-list');
+                list.innerHTML = '';
+
+                for(let i=2; i<=9; i++) {
+                    const stat = this.state.stats.numberStats[i] || { correct: 0, total: 0 };
+                    const percent = stat.total === 0 ? 0 : (stat.correct / stat.total) * 100;
+                    
+                    let color = 'bg-gray-200';
+                    let textColor = 'text-gray-400';
+                    let barColor = 'bg-gray-300';
+                    
+                    if (stat.total > 0) {
+                         if (percent >= 90) { color = 'bg-green-50'; textColor = 'text-green-600'; barColor = 'bg-green-500'; }
+                         else if (percent >= 70) { color = 'bg-blue-50'; textColor = 'text-blue-600'; barColor = 'bg-blue-500'; }
+                         else if (percent >= 40) { color = 'bg-yellow-50'; textColor = 'text-yellow-600'; barColor = 'bg-yellow-500'; }
+                         else { color = 'bg-red-50'; textColor = 'text-red-600'; barColor = 'bg-red-500'; }
+                    }
+
+                    const html = `
+                        <div class="flex items-center gap-5">
+                            <div class="w-12 h-12 rounded-2xl ${color} flex items-center justify-center font-bold text-2xl ${textColor}">
+                                ${i}
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex justify-between mb-2">
+                                    <span class="text-sm font-bold text-gray-500">Успеваемость</span>
+                                    <span class="text-sm font-bold ${textColor}">${Math.round(percent)}%</span>
+                                </div>
+                                <div class="h-3 w-full bg-gray-100 rounded-full overflow-hidden">
+                                    <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${percent}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    list.insertAdjacentHTML('beforeend', html);
+                }
+            }
+
+            toggleSetting(key) {
+                this.state.settings[key] = !this.state.settings[key];
+                this.updateSettingsUI();
+                this.saveData();
+            }
+
+            updateSettingsUI() {
+                const btnStrict = document.getElementById('btn-strict');
+                const btnHints = document.getElementById('btn-hints');
+                
+                if (this.state.settings.strictMode) {
+                    btnStrict.className = 'w-12 h-7 rounded-full bg-red-500 relative transition-colors';
+                    btnStrict.firstElementChild.className = 'w-5 h-5 bg-white rounded-full absolute top-1 right-1 shadow-sm transition-transform duration-200';
+                } else {
+                    btnStrict.className = 'w-12 h-7 rounded-full bg-gray-200 relative transition-colors';
+                    btnStrict.firstElementChild.className = 'w-5 h-5 bg-white rounded-full absolute top-1 left-1 shadow-sm transition-transform duration-200';
+                }
+
+                if (this.state.settings.hints) {
+                    btnHints.className = 'w-12 h-7 rounded-full bg-blue-500 relative transition-colors';
+                    btnHints.firstElementChild.className = 'w-5 h-5 bg-white rounded-full absolute top-1 right-1 shadow-sm transition-transform duration-200';
+                } else {
+                    btnHints.className = 'w-12 h-7 rounded-full bg-gray-200 relative transition-colors';
+                    btnHints.firstElementChild.className = 'w-5 h-5 bg-white rounded-full absolute top-1 left-1 shadow-sm transition-transform duration-200';
+                }
+            }
+
+            resetProgress() {
+                if(confirm('Вы уверены? Весь прогресс будет удален.')) {
+                    this.state.stats = {
+                        totalSolved: 0,
+                        correctSolved: 0,
+                        bestStreak: 0,
+                        totalTimePlayed: 0,
+                        numberStats: {}
+                    };
+                    this.saveData();
+                    this.renderStats(); // Update UI immediately
+                    alert('Прогресс сброшен');
+                }
+            }
+        }
+
+        // Initialize App
+        const app = new App();
+    </script>
+</body>
+</html>
